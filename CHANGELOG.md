@@ -5,6 +5,17 @@ The format is based on Semantic Versioning.
 
 ---
 
+## [v8.3.0] - 2026-11-06
+### Added
+- Added upload progress showing the percentage and amount transferred, followed by a separate validating and saving status.
+- Added cancellation during file transfer and retry guidance for interrupted or failed uploads.
+
+### Changed
+- Replaced the upload loading overlay with inline status messages and retained the selected file and form details after failed or canceled uploads.
+- Added client-side checks for non-empty PDF files up to 20 MB and inline server validation, duplicate-file, and access-expiration messages.
+
+---
+
 ## [v8.2.0] - 2026-09-30
 ### Added
 - Added Excel export for the File Upload Activity Report using the selected date range.

@@ -1,10 +1,8 @@
-﻿@model Document_Management.Models.FileDocument;
+@model Document_Management.Models.FileDocument;
 
 @{
     ViewData["Title"] = "Upload";
 }
-
-<partial name="_SubmitLoadingOverlay" view-data='new ViewDataDictionary(ViewData) { ["OverlayId"] = "uploadLoadingOverlay", ["MessageId"] = "uploadLoadingMessage", ["MessageText"] = "Uploading file..." }' />
 
 <h2><b>UPLOAD FILE</b></h2>
 <hr />
@@ -17,7 +15,7 @@
         <div class="mb-3">
             <label for="fileInput" class="form-label">File</label>
             <div class="col">
-                <input id="fileInput" name="file" type="file" class="form-control" accept=".pdf" required />
+                <input id="fileInput" name="file" type="file" class="form-control" accept=".pdf" data-max-file-size="20971520" required />
                 <span data-valmsg-for="file" class="text-danger"></span>
                 <small class="text-muted">Maximum file size allowed: 20MB</small>
             </div>
@@ -100,12 +98,31 @@
             </div>
         </div>
 
-        <div class="row">
+        <div id="uploadStatus" class="alert alert-info d-none" role="status" aria-live="polite" aria-atomic="true">
+            <p id="uploadMessage" class="mb-2"></p>
+            <div id="uploadProgressContainer" class="d-none">
+                <div id="uploadProgress" class="progress" role="progressbar" aria-label="Transfer to DMS" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="uploadProgressBar" class="progress-bar" style="width: 0%">0%</div>
+                </div>
+                <small id="uploadTransferred" class="d-block mt-1"></small>
+            </div>
+        </div>
+
+        <p class="text-muted small">
+            Keep this page open until the upload finishes. You can
+            <a asp-controller="Home" asp-action="Index" target="_blank" rel="noopener">work in another DMS tab</a>
+            while you wait.
+        </p>
+
+        <div class="row g-2">
             <div class="col-md-3">
                 <button id="uploadButton" type="submit" class="btn btn-primary form-control d-inline-flex align-items-center justify-content-center gap-2">
                     <span class="button-text">Upload</span>
                     <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                 </button>
+            </div>
+            <div id="cancelUploadContainer" class="col-md-3 d-none">
+                <button id="cancelUploadButton" type="button" class="btn btn-outline-danger form-control">Cancel upload</button>
             </div>
             <div class="col-md-3">
                 <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary form-control">Back to Homepage</a>
@@ -121,48 +138,7 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const uploadLoadingOverlay = document.getElementById('uploadLoadingOverlay');
-            const uploadLoadingMessage = document.getElementById('uploadLoadingMessage');
-            const form = document.getElementById('uploadForm');
-            const uploadButton = document.getElementById('uploadButton');
-            const uploadButtonText = uploadButton.querySelector('.button-text');
-            const uploadButtonSpinner = uploadButton.querySelector('.spinner-border');
-            let isSubmitting = false;
-
-            form.addEventListener('submit', function (event) {
-                if (isSubmitting) {
-                    event.preventDefault();
-                    return;
-                }
-
-                const isValid = typeof $ !== 'undefined' && $.validator
-                    ? $(form).valid()
-                    : form.checkValidity();
-
-                if (!isValid) {
-                    return;
-                }
-
-                event.preventDefault();
-                isSubmitting = true;
-                uploadButton.disabled = true;
-                uploadButtonText.textContent = 'Uploading...';
-                uploadButtonSpinner.classList.remove('d-none');
-                uploadLoadingMessage.textContent = 'Uploading file...';
-                uploadLoadingOverlay.classList.remove('d-none');
-
-                requestAnimationFrame(function () {
-                    requestAnimationFrame(function () {
-                        window.setTimeout(function () {
-                            form.submit();
-                        }, 150);
-                    });
-                });
-            });
-        });
-    </script>
+    <script src="~/js/upload-file.js" asp-append-version="true"></script>
    <script>
         $(document).ready(function () {
             var categoryDropdown = $('#Category');

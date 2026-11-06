@@ -178,17 +178,29 @@ namespace Document_Management.Controllers
             var uploadAccessResult = EnsureUploadAccess();
             if (uploadAccessResult != null)
             {
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                {
+                    var isAuthenticated = _accessService.IsAuthenticated();
+                    return StatusCode(isAuthenticated ? StatusCodes.Status403Forbidden : StatusCodes.Status401Unauthorized,
+                        new
+                        {
+                            success = false,
+                            message = isAuthenticated
+                                ? "You no longer have permission to upload files. Contact MIS."
+                                : "Your session has expired. Sign in again in another tab, then retry."
+                        });
+                }
+
                 return uploadAccessResult;
             }
 
             var stopwatch = new Stopwatch();
             stopwatch.Start();
 
-            fileDocument = await GetModelSelectList(fileDocument, cancellationToken);
-
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
             try
             {
+                fileDocument = await GetModelSelectList(fileDocument, cancellationToken);
+
                 if (file == null || file.Length == 0)
                 {
                     ModelState.AddModelError("file", "Please select a PDF file to upload.");
@@ -211,8 +223,7 @@ namespace Document_Management.Controllers
 
                 if (!ModelState.IsValid)
                 {
-                    TempData["error"] = "Please fill out all the required data.";
-                    return View(fileDocument);
+                    return UploadFileResponse(fileDocument, false, "Please correct the highlighted fields.", StatusCodes.Status400BadRequest);
                 }
 
                 var uploadedFile = file!;
@@ -220,14 +231,15 @@ namespace Document_Management.Controllers
                 var pdfValidationResult = await _pdfUploadValidationService.ValidateAsync(uploadedFile, cancellationToken);
                 if (!pdfValidationResult.IsValid)
                 {
-                    TempData["error"] = pdfValidationResult.ErrorMessage;
-                    return View(fileDocument);
+                    ModelState.AddModelError("file", pdfValidationResult.ErrorMessage);
+                    return UploadFileResponse(fileDocument, false, pdfValidationResult.ErrorMessage, StatusCodes.Status400BadRequest);
                 }
 
                 if (await _userRepo.CheckIfFileExists(uploadedFile.FileName, cancellationToken))
                 {
-                    TempData["error"] = "This file already exists in our database!";
-                    return View(fileDocument);
+                    const string duplicateMessage = "This file already exists in our database. Check Uploaded Files before trying again.";
+                    ModelState.AddModelError("file", duplicateMessage);
+                    return UploadFileResponse(fileDocument, false, duplicateMessage, StatusCodes.Status409Conflict);
                 }
 
                 var uploadResult = await _documentStorageWorkflowService.UploadAsync(fileDocument, uploadedFile, cancellationToken);
@@ -262,19 +274,38 @@ namespace Document_Management.Controllers
                 await _dbContext.Logs.AddAsync(logs, cancellationToken);
 
                 await _dbContext.SaveChangesAsync(cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-
-                TempData["success"] = "File uploaded successfully. Search text may take a while to appear while text extraction completes.";
-
-                return View(fileDocument);
+                return UploadFileResponse(fileDocument, true,
+                    "File uploaded successfully. Search text may take a while to appear while text extraction completes.", StatusCodes.Status200OK);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogInformation("File upload request was cancelled");
+                throw;
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Error occurred during file upload to Cloud Storage.");
-                TempData["error"] = "Contact MIS: An error occurred during file upload.";
+                _logger.LogError(ex, "Error occurred during file upload to Cloud Storage");
+                return UploadFileResponse(fileDocument, false,
+                    "The upload could not be completed. Check Uploaded Files before retrying. If the problem continues, contact MIS.",
+                    StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        private IActionResult UploadFileResponse(FileDocument fileDocument, bool success, string message, int statusCode)
+        {
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                var errors = ModelState
+                    .Where(entry => entry.Value?.Errors.Count > 0)
+                    .ToDictionary(entry => entry.Key,
+                        entry => entry.Value!.Errors.Select(error => string.IsNullOrEmpty(error.ErrorMessage)
+                            ? "Please check this value."
+                            : error.ErrorMessage).ToArray());
+
+                return StatusCode(statusCode, new { success, message, errors });
             }
 
+            TempData[success ? "success" : "error"] = message;
             return View(fileDocument);
         }
 
