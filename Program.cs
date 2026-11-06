@@ -50,7 +50,14 @@ builder.Services.AddScoped<IDmsAccessService, DmsAccessService>();
 builder.Services.AddScoped<IDmsQueryService, DmsQueryService>();
 builder.Services.AddScoped<ILogQueryService, LogQueryService>();
 builder.Services.AddScoped<IDmsSearchService, DmsSearchService>();
-builder.Services.AddScoped<ICloudStorageService, GoogleCloudStorageService>();
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddScoped<ICloudStorageService, LocalFileStorageService>();
+}
+else
+{
+    builder.Services.AddScoped<ICloudStorageService, GoogleCloudStorageService>();
+}
 builder.Services.AddScoped<IDocumentStorageWorkflowService, DocumentStorageWorkflowService>();
 builder.Services.AddScoped<IPdfUploadValidationService, PdfUploadValidationService>();
 builder.Services.AddScoped<IPdfTextExtractionService, PdfTextExtractionService>();
@@ -111,6 +118,17 @@ AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 app.UseMiddleware<MaintenanceMiddleware>();
 app.UseHttpsRedirection();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/files", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    await next(context);
+});
+
 app.UseStaticFiles();
 
 app.MapGet("/health", () => Results.Ok("Healthy"));

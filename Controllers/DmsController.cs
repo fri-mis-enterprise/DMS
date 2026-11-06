@@ -1,4 +1,4 @@
-﻿using Document_Management.Data;
+using Document_Management.Data;
 using Document_Management.Models;
 using Document_Management.Repository;
 using Document_Management.Service;
@@ -21,6 +21,7 @@ namespace Document_Management.Controllers
         private readonly IPdfUploadValidationService _pdfUploadValidationService;
         private readonly IDmsQueryService _dmsQueryService;
         private readonly IDmsSearchService _dmsSearchService;
+        private readonly IWebHostEnvironment _environment;
 
         public DmsController(
             ApplicationDbContext context,
@@ -31,7 +32,8 @@ namespace Document_Management.Controllers
             IDocumentStorageWorkflowService documentStorageWorkflowService,
             IPdfUploadValidationService pdfUploadValidationService,
             IDmsQueryService dmsQueryService,
-            IDmsSearchService dmsSearchService)
+            IDmsSearchService dmsSearchService,
+            IWebHostEnvironment environment)
         {
             _dbContext = context;
             _userRepo = userRepo;
@@ -42,6 +44,7 @@ namespace Document_Management.Controllers
             _pdfUploadValidationService = pdfUploadValidationService;
             _dmsQueryService = dmsQueryService;
             _dmsSearchService = dmsSearchService;
+            _environment = environment;
         }
 
         private IActionResult? CheckDepartmentAccess(string department)
@@ -162,7 +165,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load upload form.");
+                _logger.LogError(ex, "Failed to load upload form");
                 TempData["error"] = "Failed to load upload form.";
                 return RedirectToAction(nameof(Index));
             }
@@ -323,7 +326,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load accessible companies.");
+                _logger.LogError(ex, "Failed to load accessible companies");
                 TempData["error"] = "Failed to load file browser.";
                 return RedirectToAction(nameof(Index));
             }
@@ -346,7 +349,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load years for company {Company}.", folderName);
+                _logger.LogError(ex, "Failed to load years for company {Company}", folderName);
                 TempData["error"] = "Failed to load company folder.";
                 return RedirectToAction(nameof(DownloadFile));
             }
@@ -370,7 +373,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load departments for company {Company} and year {Year}.", companyFolderName, yearFolderName);
+                _logger.LogError(ex, "Failed to load departments for company {Company} and year {Year}", companyFolderName, yearFolderName);
                 TempData["error"] = "Failed to load year folder.";
                 return RedirectToAction(nameof(CompanyFolder), new { folderName = companyFolderName });
             }
@@ -395,7 +398,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load categories for department {Department}.", departmentFolderName);
+                _logger.LogError(ex, "Failed to load categories for department {Department}", departmentFolderName);
                 TempData["error"] = "Failed to load department folder.";
                 return RedirectToAction(nameof(YearFolder), new { companyFolderName, yearFolderName });
             }
@@ -427,7 +430,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load sub-categories for category {Category}.", documentTypeFolderName);
+                _logger.LogError(ex, "Failed to load sub-categories for category {Category}", documentTypeFolderName);
                 TempData["error"] = "Failed to load category folder.";
                 return RedirectToAction(nameof(DepartmentFolder), new { departmentFolderName, companyFolderName, yearFolderName });
             }
@@ -475,7 +478,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to display files for department {Department}, category {Category}, sub-category {SubCategory}.", departmentFolderName, documentTypeFolderName, subCategoryFolder);
+                _logger.LogError(ex, "Failed to display files for department {Department}, category {Category}, sub-category {SubCategory}", departmentFolderName, documentTypeFolderName, subCategoryFolder);
                 TempData["error"] = "Failed to load files.";
 
                 if (!string.IsNullOrWhiteSpace(subCategoryFolder))
@@ -536,7 +539,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load document {DocumentId} for edit.", id);
+                _logger.LogError(ex, "Failed to load document {DocumentId} for edit", id);
                 TempData["error"] = "Failed to load file document.";
                 return RedirectToAction(nameof(Index));
             }
@@ -672,7 +675,7 @@ namespace Document_Management.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Failed to update document {DocumentId}.", model.Id);
+                _logger.LogError(ex, "Failed to update document {DocumentId}", model.Id);
                 TempData["error"] = "Failed to update file document.";
                 return RedirectToAction("Edit", new { id = model.Id });
             }
@@ -713,7 +716,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed general search for term {Search}.", search);
+                _logger.LogError(ex, "Failed general search for term {Search}", search);
                 TempData["error"] = "Failed to perform search.";
                 return RedirectToAction(nameof(Index));
             }
@@ -761,7 +764,7 @@ namespace Document_Management.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Error occurred during file permanently deletion from Cloud Storage.");
+                _logger.LogError(ex, "Error occurred during file permanently deletion from Cloud Storage");
                 TempData["error"] = "Failed to permanently delete file from Cloud Storage.";
             }
 
@@ -807,7 +810,7 @@ namespace Document_Management.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Error occurred during file deletion from Cloud Storage.");
+                _logger.LogError(ex, "Error occurred during file deletion from Cloud Storage");
                 TempData["error"] = "Failed to delete file from Cloud Storage.";
             }
 
@@ -853,7 +856,7 @@ namespace Document_Management.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Error occurred during file restoration from Cloud Storage.");
+                _logger.LogError(ex, "Error occurred during file restoration from Cloud Storage");
                 TempData["error"] = "Failed to restore file from Cloud Storage.";
             }
 
@@ -881,7 +884,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load transfer form for document {DocumentId}.", id);
+                _logger.LogError(ex, "Failed to load transfer form for document {DocumentId}", id);
                 TempData["error"] = "Failed to load transfer form.";
                 return RedirectToAction(nameof(Index));
             }
@@ -939,7 +942,7 @@ namespace Document_Management.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                _logger.LogError(ex, "Error occurred during file transfer in Cloud Storage.");
+                _logger.LogError(ex, "Error occurred during file transfer in Cloud Storage");
                 TempData["error"] = "Failed to transfer file in Cloud Storage.";
             }
 
@@ -980,6 +983,12 @@ namespace Document_Management.Controllers
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Failed to write download audit log for file: {FileName}", originalFilename);
+                }
+
+                if (_environment.IsDevelopment())
+                {
+                    var fileStream = await _cloudStorage.DownloadFileStreamAsync(document.Location, cancellationToken);
+                    return File(fileStream, "application/pdf");
                 }
 
                 // Get signed URL for direct download (better performance)
@@ -1089,7 +1098,7 @@ namespace Document_Management.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to load trash view.");
+                _logger.LogError(ex, "Failed to load trash view");
                 TempData["ErrorMessage"] = "Failed to load trash.";
                 return RedirectToAction(nameof(Index));
             }

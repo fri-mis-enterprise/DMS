@@ -10,7 +10,7 @@
 
 ## 1. Purpose and scope
 
-The DMS stores, classifies, searches, transfers, downloads, and retires company PDF documents. PostgreSQL stores users, document metadata, classifications, access assignments, OCR state, and activity logs. The PDF files are stored separately in Google Cloud Storage.
+The DMS stores, classifies, searches, transfers, downloads, and retires company PDF documents. PostgreSQL stores users, document metadata, classifications, access assignments, OCR state, and activity logs. The PDF files are stored separately in Google Cloud Storage, or under `wwwroot/files` in Development.
 
 This guide is a technical handover, not an end-user manual. It explains how to run the application, where responsibilities are located, and which workflows require care when making changes.
 
@@ -53,8 +53,6 @@ For new behavior, keep request handling in controllers and non-trivial business 
 
 - .NET 10 SDK
 - PostgreSQL
-- Access to the development Google Cloud Storage bucket
-- A Google service-account JSON file for local storage access
 - For local OCR work: Python 3, OCRmyPDF, Tesseract, Ghostscript, and qpdf
 
 Never commit connection strings, service-account files, passwords, or other credentials.
@@ -65,9 +63,11 @@ The project supports .NET User Secrets. From the repository root, configure deve
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<PostgreSQL connection string>"
-dotnet user-secrets set "GoogleCloudStorage:BucketName" "<development bucket>"
-dotnet user-secrets set "GoogleCloudStorage:CredentialPath" "<absolute path to service-account JSON>"
 ```
+
+With `ASPNETCORE_ENVIRONMENT=Development` (already set in the launch profiles), the application uses `LocalFileStorageService` and requires no Google Cloud bucket or credentials. Documents are saved under `wwwroot/files`, preserving the `Files/Company/Year/Department/Category/...` object names stored in the database. Upload, replacement, transfer, download, deletion, and OCR use this local storage. Direct static requests to `/files` are blocked; use the normal DMS download actions so company and department access checks still apply. Local documents are excluded from Git and publishing.
+
+Use a separate development database. Existing cloud documents are not copied locally, and changing the environment does not move files between storage providers. The existing `IsInCloudStorage` flag remains set for documents uploaded through the storage workflow so OCR and legacy-migration selection keep working; it does not identify the active provider in Development.
 
 Important configuration sections:
 
@@ -75,7 +75,7 @@ Important configuration sections:
 | --- | --- |
 | `ConnectionStrings:DefaultConnection` | PostgreSQL application database |
 | `GoogleCloudStorage:BucketName` | Bucket containing document objects and production data-protection keys |
-| `GoogleCloudStorage:CredentialPath` | Local-only service-account file path |
+| `GoogleCloudStorage:CredentialPath` | Service-account file path for environments other than Development and Production |
 | `LocalOcr:*` | OCR command, language, timeout, and executable paths |
 | `OcrWorker:Enabled` | Enables registration of the web-hosted worker |
 | `OcrWorker:ExecutionMode` | `Web` for the web process or `Job` for one batch followed by exit |
@@ -137,7 +137,7 @@ Search results exclude soft-deleted documents and are filtered by the current us
 - Editing metadata does not move the object.
 - Replacing a PDF deletes the previous object, uploads the replacement, updates page count, and returns OCR to `Pending`.
 - Transferring copies the object to the new computed path, deletes the old object, and then updates the database. Transfer to the current path is rejected.
-- Normal download redirects to a signed Google Cloud Storage URL valid for five minutes. A direct-download action can stream the PDF through the application.
+- Normal download redirects to a signed Google Cloud Storage URL valid for five minutes outside Development. In Development it streams the local PDF after the same access checks. A direct-download action can also stream the PDF through the application.
 - Delete is a soft delete: only `IsDeleted` changes and the cloud object remains.
 - Restore clears `IsDeleted`.
 - Permanent delete removes the cloud object and the database record.
