@@ -6,7 +6,7 @@
 | Application version | 9.0.0 |
 | Technology | ASP.NET Core MVC (.NET 10), EF Core, PostgreSQL, Google Cloud Storage |
 | Intended audience | Developers and MIS support personnel |
-| Last updated | 2026-09-30 |
+| Last updated | 2026-11-06 |
 
 ## 1. Purpose and scope
 
