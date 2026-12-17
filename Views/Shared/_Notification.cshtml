@@ -1,11 +1,11 @@
 ﻿@{
     var notifications = new[]
     {
-        (Key: "success", Title: "Success", Icon: "success"),
-        (Key: "error", Title: "Error", Icon: "error"),
-        (Key: "denied", Title: "Oops...", Icon: "error"),
-        (Key: "warning", Title: "Warning", Icon: "warning"),
-        (Key: "info", Title: "Info", Icon: "info")
+        (Key: "success", Title: "Success", Icon: "success", Toast: true),
+        (Key: "error", Title: "Error", Icon: "error", Toast: false),
+        (Key: "denied", Title: "Oops...", Icon: "error", Toast: false),
+        (Key: "warning", Title: "Warning", Icon: "warning", Toast: false),
+        (Key: "info", Title: "Info", Icon: "info", Toast: true)
     };
 }
 
@@ -18,13 +18,38 @@
     }
 
     @* SweetAlert2 is loaded at the end of the layout, so wait for the page to finish parsing. *@
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            Swal.fire({
-                title: @Json.Serialize(notification.Title),
-                text: @Json.Serialize(message),
-                icon: @Json.Serialize(notification.Icon)
+    @if (notification.Toast)
+    {
+        @* Routine confirmations fade on their own; errors and warnings below still need a click. *@
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: @Json.Serialize(notification.Icon),
+                    title: @Json.Serialize(message),
+                    showConfirmButton: false,
+                    showCloseButton: true,
+                    timer: 4000,
+                    timerProgressBar: true,
+                    didOpen: function (toast) {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
             });
-        });
-    </script>
+        </script>
+    }
+    else
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                Swal.fire({
+                    title: @Json.Serialize(notification.Title),
+                    text: @Json.Serialize(message),
+                    icon: @Json.Serialize(notification.Icon)
+                });
+            });
+        </script>
+    }
 }
