@@ -34,7 +34,6 @@
 </style>
 
 <div class="content">
-    <partial name="_Notification" />
     <partial name="_SubmitLoadingOverlay" view-data='new ViewDataDictionary(ViewData) { ["OverlayId"] = "indexLoadingOverlay", ["MessageId"] = "indexLoadingMessage", ["MessageText"] = "Moving file to Trash..." }' />
     <form id="delete-file-form" method="post" class="d-none">
         @Html.AntiForgeryToken()

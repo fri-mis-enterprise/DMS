@@ -13,13 +13,8 @@ html {
     border: 1px solid red;
 }*/
 
-html {
-    position: relative;
-    min-height: 100%;
-}
-
-body {
-    margin-bottom: 60px;
+.dms-navbar {
+    background-color: #00008B;
 }
 
 input::-webkit-outer-spin-button,
