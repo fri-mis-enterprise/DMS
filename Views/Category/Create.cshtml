@@ -4,28 +4,37 @@
     ViewData["Title"] = "Create Category";
 }
 
-<h1>Create Category</h1>
+<link href="~/css/user-create-from-style.css" rel="stylesheet" />
 
-<h4>Category</h4>
-<hr />
-<div class="row">
-    <div class="col">
-            <form asp-action="Create" method="post" class="needs-validation">
-            @Html.AntiForgeryToken()
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="CategoryName" class="form-label">Category Name</label>
-                <input asp-for="CategoryName" class="form-control" />
-                <span asp-validation-for="CategoryName" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
-            </div>
-        </form>
+<div class="create-form-wrapper">
+    <div class="d-flex align-items-start justify-content-between mb-3">
+        <div>
+            <h4 class="mb-0">Create Category</h4>
+            <p class="text-muted mb-0 form-subtitle">Add a new document category.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary btn-sm">&#8592; Back to List</a>
     </div>
-</div>
 
+    <form asp-action="Create" method="post" class="needs-validation">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="form-section">
+            <div class="form-section-header"><span>Category</span></div>
+            <div class="form-section-body">
+                <div class="mb-3">
+                    <label asp-for="CategoryName" class="form-label small fw-semibold required">Category Name</label>
+                    <input asp-for="CategoryName" class="form-control" />
+                    <span asp-validation-for="CategoryName" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-1">
+            <input type="submit" value="Save" class="btn btn-primary btn-sm px-4" />
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     @{

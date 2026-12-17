@@ -3,6 +3,7 @@ using Document_Management.Dtos;
 using Document_Management.Models;
 using Document_Management.Utility.Helper;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Document_Management.Service
 {
@@ -13,6 +14,7 @@ namespace Document_Management.Service
         Task<List<string>> GetAccessibleDepartmentsAsync(string company, string year, CancellationToken cancellationToken);
         Task<List<CategoryDto>> GetCategoriesAsync(string company, string year, string department, CancellationToken cancellationToken);
         Task<List<string>> GetSubCategoriesAsync(string company, string year, string department, string category, CancellationToken cancellationToken);
+        Task<Dictionary<string, int>> GetFolderFileCountsAsync(string? company, string? year, string? department, string? category, CancellationToken cancellationToken);
         Task<List<FileDocument>> GetFilesAsync(string company, string year, string department, string category, string? subCategory, string? fileName, CancellationToken cancellationToken);
         Task<HomeDashboardViewModel> GetDashboardStatisticsAsync(CancellationToken cancellationToken);
         Task<DataTableResult<UploadedFilesViewModel>> GetUploadedFilesAsync(DataTablesParameters parameters, CancellationToken cancellationToken);
@@ -105,6 +107,48 @@ namespace Document_Management.Service
                 .Distinct()
                 .OrderBy(s => s)
                 .ToListAsync(cancellationToken);
+        }
+
+        public async Task<Dictionary<string, int>> GetFolderFileCountsAsync(string? company, string? year, string? department, string? category, CancellationToken cancellationToken)
+        {
+            var files = _dbContext.FileDocuments
+                .AsNoTracking()
+                .Where(f => !f.IsDeleted);
+
+            Expression<Func<FileDocument, string>> folderKey;
+            if (company == null)
+            {
+                folderKey = f => f.Company;
+            }
+            else if (year == null)
+            {
+                files = files.Where(f => f.Company == company);
+                folderKey = f => f.Year;
+            }
+            else if (department == null)
+            {
+                files = files.Where(f => f.Company == company && f.Year == year);
+                folderKey = f => f.Department;
+            }
+            else if (category == null)
+            {
+                files = files.Where(f => f.Company == company && f.Year == year && f.Department == department);
+                folderKey = f => f.Category;
+            }
+            else
+            {
+                files = files.Where(f => f.Company == company && f.Year == year && f.Department == department && f.Category == category);
+                folderKey = f => f.SubCategory;
+            }
+
+            var counts = await files
+                .GroupBy(folderKey)
+                .Select(g => new { Folder = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken);
+
+            return counts
+                .Where(x => x.Folder != null)
+                .ToDictionary(x => x.Folder, x => x.Count);
         }
 
         public Task<List<FileDocument>> GetFilesAsync(string company, string year, string department, string category, string? subCategory, string? fileName, CancellationToken cancellationToken)
