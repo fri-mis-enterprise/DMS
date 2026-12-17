@@ -188,3 +188,19 @@ table.dataTable .dropdown-menu {
     content: " *";
     color: var(--bs-danger);
 }
+
+select + .select2-container .select2-selection--single {
+    height: calc(1.5em + 0.75rem + 2px);
+    padding: 0.375rem 0.75rem;
+    border-color: var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+
+    select + .select2-container .select2-selection--single .select2-selection__rendered {
+        padding-left: 0;
+        line-height: 1.5;
+    }
+
+    select + .select2-container .select2-selection--single .select2-selection__arrow {
+        height: 100%;
+    }

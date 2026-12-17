@@ -1,7 +1,7 @@
 ﻿@model IEnumerable<Document_Management.Dtos.CategoryDto>
 
 @{
-    ViewData["Title"] = "Download | Category Folder";
+    ViewData["Title"] = "Browse | Category Folder";
 }
 
 @await Html.PartialAsync("_BreadcrumbTrail")
@@ -14,7 +14,7 @@
             <div class="list-group">
                 @foreach (var record in Model.GroupBy(x => x.Category))
                 {
-                    if (record.First().SubCategory != null)
+                    if (record.Any(x => !string.IsNullOrEmpty(x.SubCategory) && x.SubCategory != "N/A"))
                     {
                         <a class="list-group-item list-group-item-action" href="@Url.Action("SubCategoryFolder", "Dms", new { companyFolderName = ViewBag.CompanyFolder, yearFolderName = ViewBag.YearFolder, departmentFolderName = ViewBag.DepartmentFolder, documentTypeFolderName = @record.Key })">
                                 <svg xmlns="http://www.w3.org/2000/svg" height="2em" viewBox="0 0 576 512" class="folder-icon" aria-hidden="true">

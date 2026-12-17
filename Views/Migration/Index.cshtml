@@ -34,7 +34,7 @@
                             <div class="card bg-light">
                                 <div class="card-body text-center">
                                     <h5 class="card-title">Migration Status</h5>
-                                    <span class="badge text-bg-secondary" id="migrationStatus">Ready</span>
+                                    <span class="badge text-bg-dark" id="migrationStatus">Ready</span>
                                 </div>
                             </div>
                         </div>
@@ -101,7 +101,7 @@
 
     function setStatus(cssClass, text) {
         $('#migrationStatus')
-            .removeClass('text-bg-secondary text-bg-warning text-bg-success text-bg-danger')
+            .removeClass('text-bg-dark text-bg-warning text-bg-success text-bg-danger')
             .addClass(cssClass)
             .text(text);
     }
