@@ -183,3 +183,8 @@ table.dataTable .dropdown-menu {
 .user-menu-account {
     padding-right: 40px !important;
 }
+
+.form-label.required::after {
+    content: " *";
+    color: var(--bs-danger);
+}

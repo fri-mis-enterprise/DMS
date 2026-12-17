@@ -209,6 +209,11 @@ namespace Document_Management.Controllers
                     ModelState.AddModelError("file", "Please select a PDF file to upload.");
                 }
 
+                if (string.IsNullOrEmpty(fileDocument.Year))
+                {
+                    ModelState.AddModelError(nameof(FileDocument.Year), "Year is required.");
+                }
+
                 if (string.IsNullOrEmpty(fileDocument.BoxNumber))
                 {
                     ModelState.AddModelError(nameof(FileDocument.BoxNumber), "Box Number is required.");

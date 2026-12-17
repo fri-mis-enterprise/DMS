@@ -12,92 +12,85 @@
     <form id="uploadForm" asp-action="UploadFile" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="mb-3">
-            <label for="fileInput" class="form-label">File</label>
-            <div class="col">
-                <input id="fileInput" name="file" type="file" class="form-control" accept=".pdf" data-max-file-size="20971520" required />
+        <p class="text-muted small">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
+
+        <fieldset class="mb-4">
+            <legend class="h5 border-bottom pb-2">File</legend>
+            <div class="mb-3">
+                <label for="fileInput" class="form-label required">PDF file</label>
+                <input id="fileInput" name="file" type="file" class="form-control" accept=".pdf" data-max-file-size="20971520" aria-describedby="fileHelp" required />
                 <span data-valmsg-for="file" class="text-danger"></span>
-                <small class="text-muted">Maximum file size allowed: 20MB</small>
+                <small id="fileHelp" class="form-text">PDF only, up to 20 MB.</small>
             </div>
-        </div>
+        </fieldset>
 
-        <div class="mb-3">
-            <label asp-for="BoxNumber" class="form-label"></label>
-            <input asp-for="BoxNumber" class="form-control" placeholder="ex. 001" required/>
-            <span asp-validation-for="BoxNumber" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Company" class="form-label"></label>
-            <div class="col">
-                <select asp-for="Company" asp-items="Model.Companies" class="form-select js-select2 full-width" style="width:100%" required>
-                    <option value="" selected disabled>-- Select the company --</option>
-                </select>
-                <span asp-validation-for="Company" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Year" class="form-label"></label>
-            <div class="col">
-                    <select asp-for="Year" asp-items="Model.Years" class="form-select js-select2 full-width" style="width:100%">
+        <fieldset class="mb-4">
+            <legend class="h5 border-bottom pb-2">Location</legend>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Company" class="form-label required"></label>
+                    <select asp-for="Company" asp-items="Model.Companies" class="form-select js-select2 full-width" style="width:100%" required>
+                        <option value="" selected disabled>-- Select the company --</option>
+                    </select>
+                    <span asp-validation-for="Company" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Year" class="form-label required"></label>
+                    <select asp-for="Year" asp-items="Model.Years" class="form-select js-select2 full-width" style="width:100%" required>
                         <option value="" selected disabled>-- Select the year --</option>
                     </select>
-                <span asp-validation-for="Year" class="text-danger"></span>
+                    <span asp-validation-for="Year" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Department" class="form-label required"></label>
+                    <select asp-for="Department" asp-items="Model.Departments" class="form-select js-select2 full-width" style="width:100%" required>
+                        <option value="" selected disabled>-- Select the department --</option>
+                    </select>
+                    <span asp-validation-for="Department" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Category" class="form-label required"></label>
+                    <select asp-for="Category" asp-items="Model.Categories" class="form-select js-select2 full-width" style="width:100%" required>
+                        <option value="" selected disabled>-- Select the category --</option>
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+                <div class="col-md-6" id="subCategoryContainer" style="display: none;">
+                    <label asp-for="SubCategory" class="form-label"></label>
+                    <select asp-for="SubCategory" asp-items="Model.SubCategories" class="form-select js-select2 full-width" style="width:100%">
+                        <option value="" selected disabled>-- Select the sub category --</option>
+                    </select>
+                    <span asp-validation-for="SubCategory" class="text-danger"></span>
+                </div>
             </div>
-        </div>
+        </fieldset>
 
-        <div class="mb-3">
-            <label asp-for="Department" class="form-label"></label>
-            <div class="col">
-                <select asp-for="Department" asp-items="Model.Departments" class="form-select js-select2 full-width" style="width:100%" required>
-                    <option value="" selected disabled>-- Select the department --</option>
-                </select>
-                <span asp-validation-for="Department" class="text-danger"></span>
+        <fieldset class="mb-4">
+            <legend class="h5 border-bottom pb-2">Details</legend>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="BoxNumber" class="form-label required"></label>
+                    <input asp-for="BoxNumber" class="form-control" placeholder="ex. 001" required />
+                    <span asp-validation-for="BoxNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SubmittedBy" class="form-label required"></label>
+                    <input asp-for="SubmittedBy" class="form-control" placeholder="ex. Juan" required />
+                    <span asp-validation-for="SubmittedBy" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DateSubmitted" class="form-label required"></label>
+                    <input asp-for="DateSubmitted" class="form-control" type="date" required />
+                    <span asp-validation-for="DateSubmitted" class="text-danger"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label required">Description (tags)</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" aria-describedby="descriptionHelp" required></textarea>
+                    <small id="descriptionHelp" class="form-text">Words or keywords that will help find this file later.</small>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
             </div>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Category" class="form-label"></label>
-            <div class="col">
-                <select asp-for="Category" asp-items="Model.Categories" class="form-select js-select2 full-width" style="width:100%" required>
-                    <option value="" selected disabled>-- Select the category --</option>
-                </select>
-                <span asp-validation-for="Category" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="mb-3" id="subCategoryContainer" style="display: none;">
-            <label asp-for="SubCategory" class="form-label"></label>
-            <div class="col">
-                <select asp-for="SubCategory" asp-items="Model.SubCategories" class="form-select js-select2 full-width" style="width:100%">
-                    <option value="" selected disabled>-- Select the sub category --</option>
-                </select>
-                <span asp-validation-for="SubCategory" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="SubmittedBy" class="form-label"></label>
-            <input asp-for="SubmittedBy" class="form-control" placeholder="ex. Juan" required/>
-            <span asp-validation-for="SubmittedBy" class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="DateSubmitted" class="form-label"></label>
-            <input asp-for="DateSubmitted" class="form-control" type="date" required/>
-            <span asp-validation-for="DateSubmitted" class="text-danger"></span>
-        </div>
-
-
-        <div class="mb-3">
-            <label class="form-label">Description (Tags)</label>
-            <div class="col">
-                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Enter some words or keywords that will help us find the file later."></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-        </div>
-
+        </fieldset>
         <div id="uploadStatus" class="alert alert-info d-none" role="status" aria-live="polite" aria-atomic="true">
             <p id="uploadMessage" class="mb-2"></p>
             <div id="uploadProgressContainer" class="d-none">
