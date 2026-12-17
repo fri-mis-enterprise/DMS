@@ -1,0 +1,102 @@
+@{
+    ViewData["Title"] = "Help";
+}
+
+<div class="help-page mx-auto">
+    <h2 class="fw-bold mb-1">How to use DMS</h2>
+    <p class="text-muted">Short step-by-step guides for everyday tasks. Pick a topic below.</p>
+
+    <nav aria-label="Help topics" class="card mb-4">
+        <div class="card-body">
+            <ul class="help-topics list-unstyled mb-0">
+                <li><a href="#upload">Upload a file</a></li>
+                <li><a href="#search">Search for a file</a></li>
+                <li><a href="#browse">Browse folders</a></li>
+                <li><a href="#manage-files">Edit, move or delete your files</a></li>
+                <li><a href="#trash">Restore from Trash</a></li>
+                <li><a href="#report">Activity report</a></li>
+                <li><a href="#account">Your account</a></li>
+                <li><a href="#trouble">Something not working?</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="upload" class="help-section">
+        <h3 class="h5 fw-bold">Upload a file</h3>
+        <ol>
+            <li>Open <strong>Document Management → Upload File</strong>, or click <strong>Upload File</strong> on the dashboard.</li>
+            <li>Choose the <strong>PDF file</strong>. Only PDFs up to 20 MB are accepted.</li>
+            <li>Under <strong>Location</strong>, pick the Company, Year, Department and Category. If the category has sub categories, a <strong>Sub Category</strong> field appears.</li>
+            <li>Under <strong>Details</strong>, enter the Box Number, who submitted the document and the date it was submitted.</li>
+            <li>In <strong>Description (tags)</strong>, type the words people will search for later, such as names, invoice numbers or the subject.</li>
+            <li>Click <strong>Upload</strong> and keep the page open until it finishes. A green notice appears in the top-right corner when it's done.</li>
+        </ol>
+        <p class="help-tip">Fields marked <span class="text-danger">*</span> are required. If something is missing, the field is highlighted in red.</p>
+    </section>
+
+    <section id="search" class="help-section">
+        <h3 class="h5 fw-bold">Search for a file</h3>
+        <ol>
+            <li>Type in the <strong>Search files</strong> box at the top of any page and press Enter.</li>
+            <li>The search covers file names, descriptions, box numbers and folder names.</li>
+            <li>To search the words <em>inside</em> the PDFs, tick <strong>Search inside document text</strong> on the results page and search again.</li>
+            <li>Click a <strong>Location</strong> to open that folder, or click <strong>Download</strong> to open the file.</li>
+        </ol>
+        <p class="help-tip">Scanned PDFs need a few minutes after upload before their text can be searched.</p>
+    </section>
+
+    <section id="browse" class="help-section">
+        <h3 class="h5 fw-bold">Browse folders</h3>
+        <ol>
+            <li>Open <strong>Document Management → Browse Folders</strong>.</li>
+            <li>Open folders in this order: <strong>Company → Year → Department → Category → Sub Category</strong>. Each folder shows how many files it holds.</li>
+            <li>Files saved without a sub category are under <strong><em>No sub category</em></strong> at the bottom of the list.</li>
+            <li>Use the path at the top of the page to go back to any earlier folder.</li>
+        </ol>
+        <p class="help-tip">You only see the companies and departments your account has access to.</p>
+    </section>
+
+    <section id="manage-files" class="help-section">
+        <h3 class="h5 fw-bold">Edit, move or delete your files</h3>
+        <ol>
+            <li>Open <strong>Document Management → Uploaded Files</strong>. It lists the files you uploaded.</li>
+            <li>Click the <strong>Actions</strong> button on a file's row.</li>
+            <li>Choose <strong>Edit</strong> to fix its details, <strong>Transfer</strong> to move it to another folder, or <strong>Delete</strong> to move it to Trash.</li>
+        </ol>
+    </section>
+
+    <section id="trash" class="help-section">
+        <h3 class="h5 fw-bold">Restore from Trash</h3>
+        <ol>
+            <li>Open <strong>Document Management → Trash</strong>.</li>
+            <li>Click <strong>Actions</strong> on the file, then <strong>Restore</strong> to put it back where it was.</li>
+        </ol>
+        <p class="help-tip help-tip-warning"><strong>Delete</strong> inside Trash removes the file for good. It can't be undone.</p>
+    </section>
+
+    <section id="report" class="help-section">
+        <h3 class="h5 fw-bold">Activity report</h3>
+        <ol>
+            <li>Open <strong>Reports → Activity Report</strong>.</li>
+            <li>Choose the <strong>Date From</strong> and <strong>Date To</strong>, then click <strong>Generate Report</strong>.</li>
+            <li>Click <strong>Export to Excel</strong> to download it, or <strong>Print Report</strong> to print. Set the printer to <strong>Landscape</strong>.</li>
+        </ol>
+    </section>
+
+    <section id="account" class="help-section">
+        <h3 class="h5 fw-bold">Your account</h3>
+        <ol>
+            <li>Click <strong>Hello, your name</strong> in the top-right corner.</li>
+            <li>Choose <strong>Account</strong> to change your password, or <strong>Logout</strong> to sign out.</li>
+        </ol>
+    </section>
+
+    <section id="trouble" class="help-section">
+        <h3 class="h5 fw-bold">Something not working?</h3>
+        <ul>
+            <li><strong>Can't find a folder or company:</strong> your account may not have access to it. Ask an administrator.</li>
+            <li><strong>Upload rejected:</strong> check that the file is a PDF under 20 MB and that every required field is filled in.</li>
+            <li><strong>Search finds nothing:</strong> try fewer words, or tick <strong>Search inside document text</strong>.</li>
+        </ul>
+    </section>
+</div>

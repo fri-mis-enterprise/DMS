@@ -1,47 +1,40 @@
 ﻿@model List<FileDocument>
 
 @{
-    ViewData["Title"] = "Download | Display Files";
+    ViewData["Title"] = "Browse | Display Files";
 }
 
 @await Html.PartialAsync("_BreadcrumbTrail")
 
-<h2 class="h2"><b>LIST OF PDF FILES</b></h2>
-
-<br />
+<h2 class="fw-bold">PDF Files</h2>
 
 <div class="table-responsive">
     <table id="myTable" class="table table-hover">
         <thead>
             <tr class="text-nowrap">
-                <th></th>
                 <th>File Name</th>
-                <th>Date Upload</th>
+                <th>Date Uploaded</th>
                 <th>Uploaded By</th>
                 <th>Description</th>
+                <th class="no-sort"><span class="visually-hidden">Actions</span></th>
             </tr>
         </thead>
         <tbody>
             @foreach (var file in Model)
             {
                 <tr class="align-items-center">
+                    <td>@file.OriginalFilename</td>
+                    <td class="text-nowrap" data-order="@file.DateUploaded.ToString("o")">@file.DateUploaded.ToString("MMM dd, yyyy h:mm tt")</td>
+                    <td>@file.Username</td>
+                    <td>@file.Description</td>
                     <td>
-                        <a class="btn btn-primary"
-                           target="_blank"
+                        <a class="btn btn-sm btn-primary" target="_blank"
                            href="@Url.Action("Download", "Dms", new { documentId = file.Id, originalFilename = file.OriginalFilename })">
                             Download
                         </a>
                     </td>
-                    <td>@file.OriginalFilename</td>
-                    <td>@file.DateUploaded</td>
-                    <td>@file.Username</td>
-                    <td>@file.Description</td>
                 </tr>
             }
         </tbody>
     </table>
-</div>
-
-<div class="text-center">
-    <a href="@Url.Action("DepartmentFolder", "Dms", new { companyFolderName = ViewBag.CompanyFolder, yearFolderName = ViewBag.YearFolder, departmentFolderName = ViewBag.DepartmentFolder})" class="btn btn-secondary mt-3" id="backToFolderList">Back to Category List</a>
 </div>

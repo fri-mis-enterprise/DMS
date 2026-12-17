@@ -13,13 +13,8 @@ html {
     border: 1px solid red;
 }*/
 
-html {
-    position: relative;
-    min-height: 100%;
-}
-
-body {
-    margin-bottom: 60px;
+.dms-navbar {
+    background-color: #00008B;
 }
 
 input::-webkit-outer-spin-button,
@@ -147,3 +142,99 @@ input[type=number] {
 }
 
 
+table.dataTable td {
+    position: relative;
+    overflow: visible !important;
+}
+
+table.dataTable .dropdown-menu {
+    z-index: 9999;
+}
+
+.table-wrapper {
+    position: relative;
+}
+
+.table-loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 10;
+}
+
+    .table-loading-overlay.d-none {
+        display: none;
+    }
+
+.folder-icon {
+    margin-right: 1rem;
+    padding: 0.2rem;
+}
+
+.user-menu {
+    min-width: 40% !important;
+    position: absolute;
+    border-radius: 10%;
+}
+
+.user-menu-account {
+    padding-right: 40px !important;
+}
+
+.form-label.required::after {
+    content: " *";
+    color: var(--bs-danger);
+}
+
+select + .select2-container .select2-selection--single {
+    height: calc(1.5em + 0.75rem + 2px);
+    padding: 0.375rem 0.75rem;
+    border-color: var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+
+    select + .select2-container .select2-selection--single .select2-selection__rendered {
+        padding-left: 0;
+        line-height: 1.5;
+    }
+
+    select + .select2-container .select2-selection--single .select2-selection__arrow {
+        height: 100%;
+    }
+
+.help-page {
+    max-width: 860px;
+}
+
+.help-topics {
+    columns: 2 16rem;
+}
+
+    .help-topics li {
+        padding: 0.2rem 0;
+    }
+
+.help-section {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--bs-border-color);
+    scroll-margin-top: 1rem;
+}
+
+    .help-section li {
+        margin-bottom: 0.35rem;
+    }
+
+.help-tip {
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--bs-primary);
+    background-color: var(--bs-light);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+.help-tip-warning {
+    border-left-color: var(--bs-danger);
+}

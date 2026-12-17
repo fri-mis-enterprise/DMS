@@ -33,21 +33,23 @@ namespace Document_Management.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            var statistics = await _dmsQueryService.GetDashboardStatisticsAsync(cancellationToken);
-            var model = new HomeDashboardViewModel
-            {
-                Username = username,
-                ActiveDocuments = statistics.ActiveDocuments,
-                UploadedThisMonth = statistics.UploadedThisMonth,
-                TotalPages = statistics.TotalPages,
-                StorageUsedBytes = statistics.StorageUsedBytes
-            };
+            var model = await _dmsQueryService.GetDashboardStatisticsAsync(cancellationToken);
 
             return View(model);
         }
 
         public IActionResult Privacy()
         {
+            return View();
+        }
+
+        public IActionResult Help()
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("username")))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             return View();
         }
 

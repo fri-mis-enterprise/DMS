@@ -3,6 +3,7 @@ using Document_Management.Dtos;
 using Document_Management.Models;
 using Document_Management.Utility.Helper;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Document_Management.Service
 {
@@ -13,6 +14,7 @@ namespace Document_Management.Service
         Task<List<string>> GetAccessibleDepartmentsAsync(string company, string year, CancellationToken cancellationToken);
         Task<List<CategoryDto>> GetCategoriesAsync(string company, string year, string department, CancellationToken cancellationToken);
         Task<List<string>> GetSubCategoriesAsync(string company, string year, string department, string category, CancellationToken cancellationToken);
+        Task<Dictionary<string, int>> GetFolderFileCountsAsync(string? company, string? year, string? department, string? category, CancellationToken cancellationToken);
         Task<List<FileDocument>> GetFilesAsync(string company, string year, string department, string category, string? subCategory, string? fileName, CancellationToken cancellationToken);
         Task<HomeDashboardViewModel> GetDashboardStatisticsAsync(CancellationToken cancellationToken);
         Task<DataTableResult<UploadedFilesViewModel>> GetUploadedFilesAsync(DataTablesParameters parameters, CancellationToken cancellationToken);
@@ -107,6 +109,48 @@ namespace Document_Management.Service
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<Dictionary<string, int>> GetFolderFileCountsAsync(string? company, string? year, string? department, string? category, CancellationToken cancellationToken)
+        {
+            var files = _dbContext.FileDocuments
+                .AsNoTracking()
+                .Where(f => !f.IsDeleted);
+
+            Expression<Func<FileDocument, string>> folderKey;
+            if (company == null)
+            {
+                folderKey = f => f.Company;
+            }
+            else if (year == null)
+            {
+                files = files.Where(f => f.Company == company);
+                folderKey = f => f.Year;
+            }
+            else if (department == null)
+            {
+                files = files.Where(f => f.Company == company && f.Year == year);
+                folderKey = f => f.Department;
+            }
+            else if (category == null)
+            {
+                files = files.Where(f => f.Company == company && f.Year == year && f.Department == department);
+                folderKey = f => f.Category;
+            }
+            else
+            {
+                files = files.Where(f => f.Company == company && f.Year == year && f.Department == department && f.Category == category);
+                folderKey = f => f.SubCategory;
+            }
+
+            var counts = await files
+                .GroupBy(folderKey)
+                .Select(g => new { Folder = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken);
+
+            return counts
+                .Where(x => x.Folder != null)
+                .ToDictionary(x => x.Folder, x => x.Count);
+        }
+
         public Task<List<FileDocument>> GetFilesAsync(string company, string year, string department, string category, string? subCategory, string? fileName, CancellationToken cancellationToken)
         {
             var query = _dbContext.FileDocuments
@@ -150,18 +194,20 @@ namespace Document_Management.Service
 
         public async Task<HomeDashboardViewModel> GetDashboardStatisticsAsync(CancellationToken cancellationToken)
         {
+            var username = _accessService.Username ?? string.Empty;
+            var isAdmin = _accessService.IsAdmin();
             var query = _dbContext.FileDocuments
                 .AsNoTracking()
                 .Where(file => !file.IsDeleted);
 
-            if (!_accessService.IsAdmin())
+            if (!isAdmin)
             {
                 var accessibleCompanies = _accessService.GetAccessibleCompanies();
                 var accessibleDepartments = _accessService.GetAccessibleDepartments();
 
                 if (accessibleCompanies.Count == 0 || accessibleDepartments.Count == 0)
                 {
-                    return new HomeDashboardViewModel();
+                    return new HomeDashboardViewModel { Username = username };
                 }
 
                 query = query.Where(file =>
@@ -172,10 +218,11 @@ namespace Document_Management.Service
             var currentDate = DateTimeHelper.GetCurrentPhilippineTime();
             var monthStart = new DateTime(currentDate.Year, currentDate.Month, 1);
             var nextMonthStart = monthStart.AddMonths(1);
+            var firstChartMonth = monthStart.AddMonths(-11);
 
-            return await query
+            var totals = await query
                 .GroupBy(_ => 1)
-                .Select(files => new HomeDashboardViewModel
+                .Select(files => new
                 {
                     ActiveDocuments = files.LongCount(),
                     UploadedThisMonth = files.LongCount(file =>
@@ -183,8 +230,157 @@ namespace Document_Management.Service
                     TotalPages = files.Sum(file => (long)file.NumberOfPages),
                     StorageUsedBytes = files.Sum(file => file.FileSize)
                 })
-                .SingleOrDefaultAsync(cancellationToken)
-                ?? new HomeDashboardViewModel();
+                .SingleOrDefaultAsync(cancellationToken);
+
+            var mine = await _dbContext.FileDocuments
+                .AsNoTracking()
+                .Where(file => !file.IsDeleted && file.Username == username)
+                .GroupBy(_ => 1)
+                .Select(files => new
+                {
+                    Total = files.LongCount(),
+                    ThisMonth = files.LongCount(file =>
+                        file.DateUploaded >= monthStart && file.DateUploaded < nextMonthStart),
+                    OcrFailed = files.LongCount(file => file.OcrStatus == OcrStatuses.Failed),
+                    OcrInProgress = files.LongCount(file =>
+                        file.OcrStatus == OcrStatuses.Pending || file.OcrStatus == OcrStatuses.Processing),
+                    MissingBoxNumber = files.LongCount(file => string.IsNullOrWhiteSpace(file.BoxNumber))
+                })
+                .SingleOrDefaultAsync(cancellationToken);
+
+            var recentDocuments = await query
+                .OrderByDescending(file => file.DateUploaded)
+                .Take(5)
+                .Select(file => new HomeDashboardViewModel.RecentDocument(
+                    file.Id,
+                    file.Name,
+                    file.OriginalFilename,
+                    file.Category,
+                    file.DateUploaded))
+                .ToListAsync(cancellationToken);
+
+            var monthlyCounts = await query
+                .Where(file => file.DateUploaded >= firstChartMonth && file.DateUploaded < nextMonthStart)
+                .GroupBy(file => new { file.DateUploaded.Year, file.DateUploaded.Month })
+                .Select(group => new { group.Key.Year, group.Key.Month, Count = group.LongCount() })
+                .ToListAsync(cancellationToken);
+
+            var monthlyUploads = Enumerable.Range(0, 12)
+                .Select(firstChartMonth.AddMonths)
+                .Select(month => new HomeDashboardViewModel.CountItem(
+                    month.ToString("MMM yy"),
+                    monthlyCounts.FirstOrDefault(item => item.Year == month.Year && item.Month == month.Month)?.Count ?? 0))
+                .ToList();
+
+            var topCategories = await query
+                .GroupBy(file => file.Category)
+                .OrderByDescending(group => group.LongCount())
+                .ThenBy(group => group.Key)
+                .Take(5)
+                .Select(group => new HomeDashboardViewModel.CountItem(group.Key, group.LongCount()))
+                .ToListAsync(cancellationToken);
+
+            return new HomeDashboardViewModel
+            {
+                Username = username,
+                ActiveDocuments = totals?.ActiveDocuments ?? 0,
+                UploadedThisMonth = totals?.UploadedThisMonth ?? 0,
+                TotalPages = totals?.TotalPages ?? 0,
+                StorageUsedBytes = totals?.StorageUsedBytes ?? 0,
+                MyUploadsTotal = mine?.Total ?? 0,
+                MyUploadsThisMonth = mine?.ThisMonth ?? 0,
+                MyOcrFailed = mine?.OcrFailed ?? 0,
+                MyOcrInProgress = mine?.OcrInProgress ?? 0,
+                MyMissingBoxNumber = mine?.MissingBoxNumber ?? 0,
+                RecentDocuments = recentDocuments,
+                MonthlyUploads = monthlyUploads,
+                TopCategories = topCategories,
+                Admin = isAdmin
+                    ? await GetAdminStatisticsAsync(query, currentDate, monthStart, nextMonthStart, cancellationToken)
+                    : null
+            };
+        }
+
+        private async Task<HomeDashboardViewModel.AdminStatistics> GetAdminStatisticsAsync(
+            IQueryable<FileDocument> activeFiles,
+            DateTime currentDate,
+            DateTime monthStart,
+            DateTime nextMonthStart,
+            CancellationToken cancellationToken)
+        {
+            var last30Days = currentDate.AddDays(-30);
+
+            var ocr = await activeFiles
+                .GroupBy(_ => 1)
+                .Select(files => new
+                {
+                    Pending = files.LongCount(file => file.OcrStatus == OcrStatuses.Pending),
+                    Processing = files.LongCount(file => file.OcrStatus == OcrStatuses.Processing),
+                    Failed = files.LongCount(file => file.OcrStatus == OcrStatuses.Failed),
+                    OldestQueuedAt = files
+                        .Where(file => file.OcrStatus == OcrStatuses.Pending)
+                        .Min(file => file.OcrQueuedAt)
+                })
+                .SingleOrDefaultAsync(cancellationToken);
+
+            var averageOcrSeconds = await activeFiles
+                .Where(file => file.OcrStatus == OcrStatuses.Completed &&
+                               file.OcrStartedAt != null &&
+                               file.OcrCompletedAt >= last30Days)
+                .Select(file => (double?)(file.OcrCompletedAt!.Value - file.OcrStartedAt!.Value).TotalSeconds)
+                .AverageAsync(cancellationToken);
+
+            var trash = await _dbContext.FileDocuments
+                .AsNoTracking()
+                .Where(file => file.IsDeleted)
+                .GroupBy(_ => 1)
+                .Select(files => new { Count = files.LongCount(), Bytes = files.Sum(file => file.FileSize) })
+                .SingleOrDefaultAsync(cancellationToken);
+
+            var activeAccounts = await _dbContext.Accounts.LongCountAsync(account => account.IsActive, cancellationToken);
+
+            // shortcut: downloads are only recorded as log text, so this breaks if the "Downloaded file" wording changes; add a typed log field if it does.
+            var downloadsLast30Days = await _dbContext.Logs.LongCountAsync(
+                log => log.Date >= last30Days && log.Activity.StartsWith("Downloaded file"),
+                cancellationToken);
+
+            var byCompany = await activeFiles
+                .GroupBy(file => file.Company)
+                .OrderByDescending(group => group.Sum(file => file.FileSize))
+                .Select(group => new HomeDashboardViewModel.StorageItem(group.Key, group.LongCount(), group.Sum(file => file.FileSize)))
+                .ToListAsync(cancellationToken);
+
+            var byDepartment = await activeFiles
+                .GroupBy(file => file.Department)
+                .OrderByDescending(group => group.Sum(file => file.FileSize))
+                .Take(10)
+                .Select(group => new HomeDashboardViewModel.StorageItem(group.Key, group.LongCount(), group.Sum(file => file.FileSize)))
+                .ToListAsync(cancellationToken);
+
+            var topUploaders = await activeFiles
+                .Where(file => file.DateUploaded >= monthStart && file.DateUploaded < nextMonthStart)
+                .GroupBy(file => file.Username)
+                .OrderByDescending(group => group.LongCount())
+                .ThenBy(group => group.Key)
+                .Take(5)
+                .Select(group => new HomeDashboardViewModel.CountItem(group.Key, group.LongCount()))
+                .ToListAsync(cancellationToken);
+
+            return new HomeDashboardViewModel.AdminStatistics
+            {
+                OcrPending = ocr?.Pending ?? 0,
+                OcrProcessing = ocr?.Processing ?? 0,
+                OcrFailed = ocr?.Failed ?? 0,
+                OldestOcrQueuedAt = ocr?.OldestQueuedAt,
+                AverageOcrSeconds = averageOcrSeconds,
+                TrashCount = trash?.Count ?? 0,
+                TrashBytes = trash?.Bytes ?? 0,
+                ActiveAccounts = activeAccounts,
+                DownloadsLast30Days = downloadsLast30Days,
+                ByCompany = byCompany,
+                ByDepartment = byDepartment,
+                TopUploadersThisMonth = topUploaders
+            };
         }
 
         public Task<DataTableResult<UploadedFilesViewModel>> GetUploadedFilesAsync(DataTablesParameters parameters, CancellationToken cancellationToken)

@@ -4,11 +4,10 @@
     ViewData["Title"] = "Sub Categories";
 }
 
-<h2><b>SUB CATEGORIES</b></h2>
-
-<p>
-    <a asp-action="Create" class="btn btn-secondary rounded-3">Create New</a>
-</p>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">Sub Categories</h2>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+</div>
 
 <div class="table-responsive">
     <table id="myTable" class="table table-hover">
@@ -45,22 +44,3 @@
         </tbody>
     </table>
 </div>
-
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            $("#searchInput").on("keyup", function () {
-                var searchText = $(this).val().toLowerCase();
-
-                $("tbody tr").each(function () {
-                    var row = $(this).text().toLowerCase();
-                    if (row.includes(searchText)) {
-                        $(this).show();
-                    } else {
-                        $(this).hide();
-                    }
-                });
-            });
-        });
-    </script>
-}

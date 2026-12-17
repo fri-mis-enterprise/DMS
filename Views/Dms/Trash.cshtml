@@ -3,18 +3,7 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    table.dataTable td {
-        position: relative;
-        overflow: visible !important;
-    }
-    .dropdown-menu {
-        z-index: 9999; /* Ensure it's above DataTables or modals */
-    }
-</style>
-
 <div class="content">
-    <partial name="_Notification" />
     <partial name="_SubmitLoadingOverlay" view-data='new ViewDataDictionary(ViewData) { ["OverlayId"] = "trashLoadingOverlay", ["MessageId"] = "trashLoadingMessage", ["MessageText"] = "Deleting file permanently..." }' />
     <form id="permanent-delete-form" method="post" class="d-none">
         @Html.AntiForgeryToken()

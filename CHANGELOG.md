@@ -5,6 +5,29 @@ The format is based on Semantic Versioning.
 
 ---
 
+## [v9.1.0] - 2026-12-17
+### Added
+- Added a Help page with a usage guide, linked from the main navigation.
+- Added personal dashboard items: your uploads this month and in total, documents needing attention (failed or in-progress OCR, missing box number), recent documents, a 12-month upload chart, and top categories.
+- Added an admin dashboard section with OCR queue health, average OCR time, trash size, active accounts, downloads in the last 30 days, storage by company and department, and top uploaders this month.
+- Added file counts to the company, year, department, category, and sub-category folder cards.
+- Added a search box to the navigation bar.
+
+### Changed
+- Regrouped the navigation: Browse Folders, Advanced Search, and Trash under Document Management, and Activity Report and Logs under Reports.
+- Redesigned the upload form into labeled sections with required-field markers.
+- Made older pages consistent with the redesign, including master-data, account, migration, and report pages.
+- Moved inline page styles into shared CSS files.
+- Removed the toastr and duplicate SweetAlert2 v10 CDN includes; notifications now use one SweetAlert2 toast or dialog per message.
+
+### Fixed
+- Fixed notifications being rendered more than once per page.
+- Fixed uploads accepting a missing year.
+- Fixed folder cards hiding folders and showing wrong file counts.
+- Fixed search results not showing the sub-category.
+
+---
+
 ## [v9.0.0] - 2026-11-06
 ### Added
 - Added upload progress showing the percentage and amount transferred, followed by a separate validating and saving status.

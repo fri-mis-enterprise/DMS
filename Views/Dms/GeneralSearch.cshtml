@@ -36,7 +36,7 @@
         </div>
     </div>
     <div class="col-lg-1 d-grid">
-        <button id="generalSearchSubmitButton" class="btn btn-secondary" type="submit">Search</button>
+        <button id="generalSearchSubmitButton" class="btn btn-primary" type="submit">Search</button>
     </div>
 </form>
 <p class="text-muted">Searching @(searchDocumentText ? "text found inside documents" : "file details such as file name, description, box number, and folder information"). Newly uploaded scanned PDFs may take a while to appear while OCR processing completes.</p>
@@ -51,7 +51,7 @@
         <table class="table table-hover">
             <thead>
             <tr class="text-nowrap">
-                <th scope="col">Location Folder</th>
+                <th scope="col">Location</th>
                 <th scope="col">
                     <a href="@Url.Action("GeneralSearch", new { search = searchTerm, searchDocumentText, page = 1, pageSize = pageSize, sortBy = "BoxNumber", sortOrder = GetNextSortOrder("BoxNumber") })"
                        class="text-decoration-none text-dark">
@@ -82,24 +82,29 @@
                         Date Uploaded @GetSortIcon("DateUploaded")
                     </a>
                 </th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
             </thead>
             <tbody>
             @foreach (var file in Model.Results)
             {
                 <tr class="align-items-center">
-                    <td>
-                        <a title="@file.Company/@file.Year/@file.Department/@file.Category"
-                           target="_blank"
-                           href="@Url.Action("Download", "Dms", new { documentId = file.Id, originalFilename = file.OriginalFilename })">
-                            Click to download file
+                    @{ var hasSubCategory = !string.IsNullOrEmpty(file.SubCategory) && file.SubCategory != "N/A"; }
+                    <td class="text-wrap text-break">
+                        <a href="@Url.Action("DisplayFiles", "Dms", new { companyFolderName = file.Company, yearFolderName = file.Year, departmentFolderName = file.Department, documentTypeFolderName = file.Category, subCategoryFolder = hasSubCategory ? file.SubCategory : null })"
+                           title="Open this folder">
+                            @file.Company › @file.Year › @file.Department › @file.Category@(hasSubCategory ? $" › {file.SubCategory}" : "")
                         </a>
                     </td>
                     <td>@file.BoxNumber</td>
-                    <td>@file.OriginalFilename</td>
-                    <td>@file.Description</td>
+                    <td class="text-wrap text-break">@file.OriginalFilename</td>
+                    <td class="text-wrap text-break">@file.Description</td>
                     <td>@file.Username</td>
-                    <td>@file.DateUploaded</td>
+                    <td class="text-nowrap">@file.DateUploaded.ToString("MMM dd, yyyy h:mm tt")</td>
+                    <td>
+                        <a class="btn btn-sm btn-primary" target="_blank"
+                           href="@Url.Action("Download", "Dms", new { documentId = file.Id, originalFilename = file.OriginalFilename })">Download</a>
+                    </td>
                 </tr>
             }
             </tbody>

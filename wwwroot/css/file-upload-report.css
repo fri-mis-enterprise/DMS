@@ -1,0 +1,89 @@
+/* Print styles */
+@media print {
+    /* Hide elements that shouldn't print */
+    .no-print {
+        display: none !important;
+    }
+
+    /* Remove margins and adjust layout */
+    body {
+        margin: 0;
+        padding: 10px;
+    }
+
+    /* Optimize table for printing */
+    table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto;
+    }
+
+    th, td {
+        padding: 4px !important;
+        font-size: 8pt !important;
+        word-wrap: break-word;
+    }
+
+    th {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    /* Adjust header spacing */
+    .report-header {
+        margin-bottom: 15px;
+    }
+
+    .report-header h4 {
+        font-size: 12pt;
+        margin-bottom: 5px;
+    }
+
+    .report-header h5 {
+        font-size: 10pt;
+        margin-bottom: 10px;
+    }
+
+    /* Ensure footer stays at bottom */
+    .footer-section {
+        margin-top: 15px;
+        font-size: 8pt;
+        page-break-inside: avoid;
+    }
+
+    /* Remove Bootstrap's responsive table wrapper issues */
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    /* Landscape orientation hint */
+    @page {
+        size: landscape;
+        margin: 0.5cm;
+    }
+}
+
+/* Screen styles */
+@media screen {
+    .report-container {
+        margin: 0 2em;
+    }
+
+    .print-hint {
+        background-color: #fff3cd;
+        border: 1px solid #ffc107;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 4px;
+    }
+}

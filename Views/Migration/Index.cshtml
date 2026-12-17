@@ -13,6 +13,7 @@
                     </h3>
                 </div>
                 <div class="card-body">
+                    @Html.AntiForgeryToken()
                     @if (TempData["ErrorMessage"] != null)
                     {
                         <div class="alert alert-danger">
@@ -33,7 +34,7 @@
                             <div class="card bg-light">
                                 <div class="card-body text-center">
                                     <h5 class="card-title">Migration Status</h5>
-                                    <span class="badge badge-secondary" id="migrationStatus">Ready</span>
+                                    <span class="badge text-bg-dark" id="migrationStatus">Ready</span>
                                 </div>
                             </div>
                         </div>
@@ -56,7 +57,7 @@
                             <i class="fas fa-play"></i>
                             Start Migration
                         </button>
-                        <button type="button" class="btn btn-secondary ml-2" onclick="refreshStatus()">
+                        <button type="button" class="btn btn-secondary ms-2" onclick="refreshStatus()">
                             <i class="fas fa-sync"></i>
                             Refresh Status
                         </button>
@@ -90,9 +91,20 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+}
+
+@section Scripts {
 <script>
     let migrationInProgress = false;
+
+    function setStatus(cssClass, text) {
+        $('#migrationStatus')
+            .removeClass('text-bg-dark text-bg-warning text-bg-success text-bg-danger')
+            .addClass(cssClass)
+            .text(text);
+    }
 
     function startMigration() {
         if (migrationInProgress) {
@@ -107,7 +119,7 @@
         
         // Update UI
         $('#startMigrationBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Migrating...');
-        $('#migrationStatus').removeClass('badge-secondary').addClass('badge-warning').text('In Progress');
+        setStatus('text-bg-warning', 'In Progress');
         $('#progressSection').show();
         $('#resultsSection').hide();
         
@@ -134,7 +146,7 @@
                 $('#startMigrationBtn').prop('disabled', false).html('<i class="fas fa-play"></i> Start Migration');
                 
                 if (response.success) {
-                    $('#migrationStatus').removeClass('badge-warning').addClass('badge-success').text('Completed');
+                    setStatus('text-bg-success', 'Completed');
                     $('#resultsAlert').removeClass('alert-danger').addClass('alert-success');
                     $('#resultsTitle').html('<i class="fas fa-check-circle"></i> Migration Successful!');
                     $('#resultsContent').html(`
@@ -142,19 +154,22 @@
                         <p>All files have been successfully moved to Google Cloud Storage.</p>
                     `);
                 } else {
-                    $('#migrationStatus').removeClass('badge-warning').addClass('badge-danger').text('Completed with Errors');
+                    setStatus('text-bg-danger', 'Completed with Errors');
                     $('#resultsAlert').removeClass('alert-success').addClass('alert-warning');
                     $('#resultsTitle').html('<i class="fas fa-exclamation-triangle"></i> Migration Completed with Issues');
                     $('#resultsContent').html(`
                         <p><strong>Successful migrations:</strong> ${response.successCount}</p>
                         <p><strong>Failed migrations:</strong> ${response.failureCount}</p>
-                        ${response.generalError ? `<p><strong>General Error:</strong> ${response.generalError}</p>` : ''}
                     `);
-                    
+                    if (response.generalError) {
+                        $('<p>').append($('<strong>').text('General Error: '), document.createTextNode(response.generalError))
+                            .appendTo('#resultsContent');
+                    }
+
                     if (response.failedFiles && response.failedFiles.length > 0) {
                         $('#failedFilesList').empty();
                         response.failedFiles.forEach(file => {
-                            $('#failedFilesList').append(`<li>${file.fileName} (ID: ${file.fileId}): ${file.error}</li>`);
+                            $('<li>').text(`${file.fileName} (ID: ${file.fileId}): ${file.error}`).appendTo('#failedFilesList');
                         });
                         $('#failedFiles').show();
                     }
@@ -167,11 +182,11 @@
                 clearInterval(progressInterval);
                 migrationInProgress = false;
                 $('#startMigrationBtn').prop('disabled', false).html('<i class="fas fa-play"></i> Start Migration');
-                $('#migrationStatus').removeClass('badge-warning').addClass('badge-danger').text('Failed');
+                setStatus('text-bg-danger', 'Failed');
                 
                 $('#resultsAlert').removeClass('alert-success').addClass('alert-danger');
                 $('#resultsTitle').html('<i class="fas fa-times-circle"></i> Migration Failed');
-                $('#resultsContent').html(`<p>An error occurred during migration: ${error}</p>`);
+                $('#resultsContent').empty().append($('<p>').text(`An error occurred during migration: ${error}`));
                 $('#resultsSection').show();
             }
         });
@@ -188,7 +203,7 @@
                     if (response.pendingCount === 0) {
                         $('#startMigrationBtn').prop('disabled', true);
                         if (!migrationInProgress) {
-                            $('#migrationStatus').removeClass('badge-secondary badge-warning').addClass('badge-success').text('All Files Migrated');
+                            setStatus('text-bg-success', 'All Files Migrated');
                         }
                     } else {
                         $('#startMigrationBtn').prop('disabled', migrationInProgress);
@@ -201,7 +216,4 @@
     // Refresh status every 30 seconds
     setInterval(refreshStatus, 30000);
 </script>
-
-@section Scripts {
-    <script src="https://kit.fontawesome.com/your-font-awesome-kit.js"></script>
 }

@@ -209,6 +209,11 @@ namespace Document_Management.Controllers
                     ModelState.AddModelError("file", "Please select a PDF file to upload.");
                 }
 
+                if (string.IsNullOrEmpty(fileDocument.Year))
+                {
+                    ModelState.AddModelError(nameof(FileDocument.Year), "Year is required.");
+                }
+
                 if (string.IsNullOrEmpty(fileDocument.BoxNumber))
                 {
                     ModelState.AddModelError(nameof(FileDocument.BoxNumber), "Box Number is required.");
@@ -322,6 +327,7 @@ namespace Document_Management.Controllers
             try
             {
                 var companies = await _dmsQueryService.GetAccessibleCompaniesAsync(cancellationToken);
+                ViewBag.FileCounts = await _dmsQueryService.GetFolderFileCountsAsync(null, null, null, null, cancellationToken);
                 return View(companies);
             }
             catch (Exception ex)
@@ -345,6 +351,7 @@ namespace Document_Management.Controllers
             try
             {
                 var years = await _dmsQueryService.GetYearsAsync(folderName, cancellationToken);
+                ViewBag.FileCounts = await _dmsQueryService.GetFolderFileCountsAsync(folderName, null, null, null, cancellationToken);
                 return View(years);
             }
             catch (Exception ex)
@@ -369,6 +376,7 @@ namespace Document_Management.Controllers
             try
             {
                 var departments = await _dmsQueryService.GetAccessibleDepartmentsAsync(companyFolderName, yearFolderName, cancellationToken);
+                ViewBag.FileCounts = await _dmsQueryService.GetFolderFileCountsAsync(companyFolderName, yearFolderName, null, null, cancellationToken);
                 return View(departments);
             }
             catch (Exception ex)
@@ -394,6 +402,7 @@ namespace Document_Management.Controllers
             try
             {
                 var categories = await _dmsQueryService.GetCategoriesAsync(companyFolderName, yearFolderName, departmentFolderName, cancellationToken);
+                ViewBag.FileCounts = await _dmsQueryService.GetFolderFileCountsAsync(companyFolderName, yearFolderName, departmentFolderName, null, cancellationToken);
                 return View(categories);
             }
             catch (Exception ex)
@@ -426,6 +435,7 @@ namespace Document_Management.Controllers
             try
             {
                 var subCategories = await _dmsQueryService.GetSubCategoriesAsync(companyFolderName, yearFolderName, departmentFolderName, documentTypeFolderName, cancellationToken);
+                ViewBag.FileCounts = await _dmsQueryService.GetFolderFileCountsAsync(companyFolderName, yearFolderName, departmentFolderName, documentTypeFolderName, cancellationToken);
                 return View(subCategories);
             }
             catch (Exception ex)

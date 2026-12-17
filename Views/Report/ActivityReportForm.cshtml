@@ -5,7 +5,7 @@
     var today = DateTime.Today.ToString("yyyy-MM-dd");
 }
 
-<h2><b>FILE UPLOAD REPORT FORM</b></h2>
+<h2 class="fw-bold">File Upload Report</h2>
 <hr />
 
 <div class="row">
@@ -23,8 +23,8 @@
                 <span asp-validation-for="DateTo" class="text-danger"></span>
             </div>
             <div class="mb-3">
-                <input type="submit" value="Generate Report" class="btn btn-secondary" />
-                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to Home</a>
+                <input type="submit" value="Generate Report" class="btn btn-primary" />
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Back to Home</a>
             </div>
         </form>
     </div>
