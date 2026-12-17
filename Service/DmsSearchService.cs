@@ -146,6 +146,7 @@ namespace Document_Management.Service
                     Year = file.Year,
                     Department = file.Department,
                     Category = file.Category,
+                    SubCategory = file.SubCategory,
                     BoxNumber = file.BoxNumber,
                     OriginalFilename = file.OriginalFilename,
                     Description = file.Description,
