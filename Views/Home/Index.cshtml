@@ -87,15 +87,14 @@
                 <p class="dashboard-eyebrow">Getting started</p>
                 <h2>How to use DMS</h2>
             </div>
-            <p>Watch this quick walkthrough to learn how to upload, search, and manage your documents.</p>
+            <a class="btn dashboard-btn dashboard-btn-secondary" asp-controller="Home" asp-action="Help">Open the guide</a>
         </div>
-        <div class="ratio ratio-16x9 tutorial-video">
-            <iframe src="https://player.vimeo.com/video/1104402765?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479"
-                    allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    title="Watch: How to Use the DMS Effectively">
-            </iframe>
-        </div>
+        <ul class="tutorial-topics">
+            <li><a asp-controller="Home" asp-action="Help" asp-fragment="upload">Upload a file</a></li>
+            <li><a asp-controller="Home" asp-action="Help" asp-fragment="search">Search for a file</a></li>
+            <li><a asp-controller="Home" asp-action="Help" asp-fragment="browse">Browse folders</a></li>
+            <li><a asp-controller="Home" asp-action="Help" asp-fragment="trash">Restore from Trash</a></li>
+        </ul>
     </article>
 </section>
 
@@ -103,6 +102,3 @@
     <link rel="stylesheet" href="~/css/home-dashboard.css" asp-append-version="true" />
 }
 
-@section Scripts {
-    <script src="https://player.vimeo.com/api/player.js"></script>
-}

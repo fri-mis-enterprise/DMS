@@ -169,13 +169,14 @@
     color: #64748b;
 }
 
-.tutorial-video {
+.tutorial-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    padding: 1rem 1.75rem 1.5rem;
     border-top: 1px solid #e2e8f0;
-    background: #0f172a;
-}
-
-.tutorial-video iframe {
-    border: 0;
+    list-style: none;
 }
 
 @media (max-width: 991.98px) {
