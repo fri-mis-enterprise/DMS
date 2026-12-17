@@ -81,6 +81,191 @@
         </article>
     </div>
 
+    <div class="dashboard-panels">
+        <article class="dashboard-panel">
+            <h2>Your uploads</h2>
+            <dl class="panel-figures">
+                <div>
+                    <dt>This month</dt>
+                    <dd>@Model.MyUploadsThisMonth.ToString("N0")</dd>
+                </div>
+                <div>
+                    <dt>All time</dt>
+                    <dd>@Model.MyUploadsTotal.ToString("N0")</dd>
+                </div>
+            </dl>
+            @if (Model.MyDocumentsNeedAttention)
+            {
+                <h3>Needs attention</h3>
+                <ul class="attention-list">
+                    @if (Model.MyOcrFailed > 0)
+                    {
+                        <li class="attention-bad">@Model.MyOcrFailed.ToString("N0") file(s) could not be read for search</li>
+                    }
+                    @if (Model.MyMissingBoxNumber > 0)
+                    {
+                        <li class="attention-warn">@Model.MyMissingBoxNumber.ToString("N0") file(s) have no box number</li>
+                    }
+                    @if (Model.MyOcrInProgress > 0)
+                    {
+                        <li>@Model.MyOcrInProgress.ToString("N0") file(s) still being read for search</li>
+                    }
+                </ul>
+                <a class="panel-link" asp-controller="Dms" asp-action="Index">Open my uploaded files</a>
+            }
+            else if (Model.MyUploadsTotal > 0)
+            {
+                <p class="panel-empty">All your files are in good shape.</p>
+            }
+        </article>
+
+        <article class="dashboard-panel">
+            <h2>Recently added</h2>
+            @if (Model.RecentDocuments.Count == 0)
+            {
+                <p class="panel-empty">No documents yet.</p>
+            }
+            else
+            {
+                <ul class="recent-list">
+                    @foreach (var document in Model.RecentDocuments)
+                    {
+                        <li>
+                            <a asp-controller="Dms" asp-action="Download" asp-route-documentId="@document.Id" asp-route-originalFilename="@document.OriginalFilename" target="_blank" rel="noopener">@document.Name</a>
+                            <span>@document.Category · @document.DateUploaded.ToString("dd MMM yyyy")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </article>
+
+        <article class="dashboard-panel">
+            <h2>Uploads per month</h2>
+            <ol class="month-chart" aria-label="Uploads per month, last 12 months">
+                @foreach (var month in Model.MonthlyUploads)
+                {
+                    var height = Model.MonthlyUploadsMax == 0 ? 0 : month.Count * 100 / Model.MonthlyUploadsMax;
+                    <li title="@month.Label: @month.Count.ToString("N0")">
+                        <span class="month-value">@month.Count.ToString("N0")</span>
+                        <span class="month-bar" style="height: @(height)%"></span>
+                        <span class="month-label">@month.Label</span>
+                    </li>
+                }
+            </ol>
+        </article>
+
+        <article class="dashboard-panel">
+            <h2>Top categories</h2>
+            @if (Model.TopCategories.Count == 0)
+            {
+                <p class="panel-empty">No documents yet.</p>
+            }
+            else
+            {
+                var topCount = Model.TopCategories.Max(item => item.Count);
+                <ul class="bar-list">
+                    @foreach (var category in Model.TopCategories)
+                    {
+                        <li>
+                            <span class="bar-label">@category.Label</span>
+                            <span class="bar-value">@category.Count.ToString("N0")</span>
+                            <span class="bar-track"><span style="width: @(category.Count * 100 / topCount)%"></span></span>
+                        </li>
+                    }
+                </ul>
+            }
+        </article>
+    </div>
+
+    @if (Model.Admin is { } admin)
+    {
+        <h2 class="dashboard-section-title">System overview</h2>
+        <div class="dashboard-stats" aria-label="System statistics">
+            <article class="stat-card @(admin.OcrFailed > 0 ? "stat-card-red" : "stat-card-green")">
+                <div>
+                    <p class="stat-label">Text reading failed</p>
+                    <p class="stat-value">@admin.OcrFailed.ToString("N0")</p>
+                </div>
+            </article>
+            <article class="stat-card stat-card-blue">
+                <div>
+                    <p class="stat-label">Waiting / reading text</p>
+                    <p class="stat-value">@admin.OcrPending.ToString("N0") / @admin.OcrProcessing.ToString("N0")</p>
+                    <p class="stat-note">
+                        @if (admin.OldestOcrQueuedAt is { } oldest)
+                        {
+                            <span>Oldest since @oldest.ToString("dd MMM, h:mm tt")</span>
+                        }
+                        @if (admin.AverageOcrSeconds is { } seconds)
+                        {
+                            <span>Avg @(seconds < 60 ? $"{seconds:0}s" : $"{seconds / 60:0.#} min") (30 days)</span>
+                        }
+                    </p>
+                </div>
+            </article>
+            <article class="stat-card stat-card-orange">
+                <div>
+                    <p class="stat-label"><a asp-controller="Dms" asp-action="Trash">In trash</a></p>
+                    <p class="stat-value">@admin.TrashCount.ToString("N0")</p>
+                    <p class="stat-note">@HomeDashboardViewModel.FormatFileSize(admin.TrashBytes)</p>
+                </div>
+            </article>
+            <article class="stat-card stat-card-purple">
+                <div>
+                    <p class="stat-label">Active accounts</p>
+                    <p class="stat-value">@admin.ActiveAccounts.ToString("N0")</p>
+                    <p class="stat-note">@admin.DownloadsLast30Days.ToString("N0") downloads in 30 days</p>
+                </div>
+            </article>
+        </div>
+
+        <div class="dashboard-panels dashboard-panels-3">
+            <article class="dashboard-panel">
+                <h2>Storage by company</h2>
+                <table class="panel-table">
+                    <thead><tr><th scope="col">Company</th><th scope="col">Files</th><th scope="col">Size</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in admin.ByCompany)
+                        {
+                            <tr><td>@row.Label</td><td>@row.Count.ToString("N0")</td><td>@HomeDashboardViewModel.FormatFileSize(row.Bytes)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </article>
+            <article class="dashboard-panel">
+                <h2>Top departments by size</h2>
+                <table class="panel-table">
+                    <thead><tr><th scope="col">Department</th><th scope="col">Files</th><th scope="col">Size</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in admin.ByDepartment)
+                        {
+                            <tr><td>@row.Label</td><td>@row.Count.ToString("N0")</td><td>@HomeDashboardViewModel.FormatFileSize(row.Bytes)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </article>
+            <article class="dashboard-panel">
+                <h2>Top uploaders this month</h2>
+                @if (admin.TopUploadersThisMonth.Count == 0)
+                {
+                    <p class="panel-empty">No uploads this month.</p>
+                }
+                else
+                {
+                    <table class="panel-table">
+                        <thead><tr><th scope="col">User</th><th scope="col">Files</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in admin.TopUploadersThisMonth)
+                            {
+                                <tr><td>@row.Label</td><td>@row.Count.ToString("N0")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </article>
+        </div>
+    }
+
     <article class="tutorial-card">
         <div class="tutorial-heading">
             <div>
