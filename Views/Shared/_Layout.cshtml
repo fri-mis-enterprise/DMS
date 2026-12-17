@@ -74,29 +74,32 @@
                                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Document Management</a>
                                 <div class="dropdown-menu">
                                     <a class="dropdown-item" asp-controller="Dms" asp-action="UploadFile">Upload File</a>
-                                    <a class="dropdown-item" asp-controller="Dms" asp-action="DownloadFile">Download File</a>
+                                    <a class="dropdown-item" asp-controller="Dms" asp-action="DownloadFile">Browse Folders</a>
+                                    <a class="dropdown-item" asp-controller="Dms" asp-action="GeneralSearch">Advanced Search</a>
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" asp-controller="Dms" asp-action="Index">Uploaded Files</a>
+                                    <a class="dropdown-item" asp-controller="Dms" asp-action="Trash">Trash</a>
                                 </div>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Dms" asp-action="Trash">Trash</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Report" asp-action="ActivityReportForm">Activity Report</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Dms" asp-action="GeneralSearch">Search</a>
-                            </li>
-                        }
-
-                        @if (userRole == "admin")
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Logs" asp-action="Index">Logs</a>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Reports</a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" asp-controller="Report" asp-action="ActivityReportForm">Activity Report</a>
+                                    @if (userRole == "admin")
+                                    {
+                                        <a class="dropdown-item" asp-controller="Logs" asp-action="Index">Logs</a>
+                                    }
+                                </div>
                             </li>
                         }
                     </ul>
+                    @if (!string.IsNullOrEmpty(userRole))
+                    {
+                        <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" asp-controller="Dms" asp-action="GeneralSearch" method="get">
+                            <input class="form-control form-control-sm me-2" type="search" name="search" placeholder="Search files" aria-label="Search files" autocomplete="off" spellcheck="false" />
+                            <button class="btn btn-sm btn-light" type="submit">Search</button>
+                        </form>
+                    }
                     <partial name="_LoginPartial" />
                 </div>
             </div>
