@@ -142,3 +142,44 @@ input[type=number] {
 }
 
 
+table.dataTable td {
+    position: relative;
+    overflow: visible !important;
+}
+
+table.dataTable .dropdown-menu {
+    z-index: 9999;
+}
+
+.table-wrapper {
+    position: relative;
+}
+
+.table-loading-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 10;
+}
+
+    .table-loading-overlay.d-none {
+        display: none;
+    }
+
+.folder-icon {
+    margin-right: 1rem;
+    padding: 0.2rem;
+}
+
+.user-menu {
+    min-width: 40% !important;
+    position: absolute;
+    border-radius: 10%;
+}
+
+.user-menu-account {
+    padding-right: 40px !important;
+}

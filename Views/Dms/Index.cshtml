@@ -3,36 +3,6 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<style>
-    table.dataTable td {
-        position: relative;
-        overflow: visible !important;
-    }
-
-    .table-wrapper {
-        position: relative;
-    }
-
-    .table-loading-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: rgba(255, 255, 255, 0.7);
-        z-index: 10;
-    }
-
-    .table-loading-overlay.d-none {
-        display: none;
-    }
-
-    .dropdown-menu {
-        z-index: 9999; /* Ensure it's above DataTables or modals */
-    }
-
-</style>
-
 <div class="content">
     <partial name="_SubmitLoadingOverlay" view-data='new ViewDataDictionary(ViewData) { ["OverlayId"] = "indexLoadingOverlay", ["MessageId"] = "indexLoadingMessage", ["MessageText"] = "Moving file to Trash..." }' />
     <form id="delete-file-form" method="post" class="d-none">
